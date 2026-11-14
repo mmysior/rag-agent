@@ -33,6 +33,7 @@ class Config(BaseSettings):
     # Extraction
     # ==========================================
     EXTRACTION_MODEL: str = "gemma-4-31b-it"
+    SENTIMENT_MODEL: str = "gemma-4-31b-it"
 
     # ==========================================
     # RAG
