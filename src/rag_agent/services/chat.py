@@ -25,6 +25,6 @@ def answer_question(
     user_message = question
     if chunks:
         context = "\n\n".join(chunk.text for chunk in chunks)
-        user_message = f"Context:\n{context}\n\nQuestion: {question}"
+        user_message = f"## Context\n\n{context}\n\n## Question\n\n{question}"
     result = agent.run_sync(user_message, message_history=history)
     return ChatOutput(answer=result.output, history=result.all_messages())
