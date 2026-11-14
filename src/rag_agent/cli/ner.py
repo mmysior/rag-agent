@@ -1,8 +1,6 @@
 from pathlib import Path
 
 import click
-from rich.console import Console
-from rich.table import Table
 
 from rag_agent.services.ner import extract_entities
 
@@ -26,9 +24,4 @@ def extract(text: str | None, path: Path | None) -> None:
     except Exception as exc:
         raise click.ClickException(str(exc)) from exc
 
-    table = Table(title="Named entities")
-    table.add_column("Type")
-    table.add_column("Entities")
-    for label, values in entities.model_dump().items():
-        table.add_row(label, ", ".join(values) or "—")
-    Console().print(table)
+    click.echo(entities.model_dump_json(indent=4))
