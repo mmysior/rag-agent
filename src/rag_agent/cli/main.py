@@ -6,7 +6,7 @@ from rag_agent.cli.sentiment import classify
 
 @click.group()
 def main() -> None:
-    """Extract entities or classify sentiment in a text file."""
+    """Extract entities or classify sentiment in text."""
 
 
 main.add_command(extract)
