@@ -11,7 +11,7 @@ def classify_sentiment(text: str) -> Sentiment:
     if not config.OPENROUTER_API_KEY:
         raise ValueError("OPENROUTER_API_KEY is not configured")
     model = OpenRouterModel(
-        config.SENTIMENT_MODEL,
+        config.STRUCTURED_MODEL,
         provider=OpenRouterProvider(api_key=config.OPENROUTER_API_KEY),
     )
     agent = Agent(model, output_type=Sentiment, instructions=get_prompt("sentiment").compile())

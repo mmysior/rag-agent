@@ -26,8 +26,8 @@ def chat(path: Path | None, raw: bool) -> None:
     try:
         if not config.OPENROUTER_API_KEY:
             raise ValueError("OPENROUTER_API_KEY is not configured")
-        if not config.RAG_MODEL:
-            raise ValueError("RAG_MODEL is not configured")
+        if not config.CHAT_MODEL:
+            raise ValueError("CHAT_MODEL is not configured")
         if raw:
             console.print("Chatting without context. Type /exit to leave.")
         else:

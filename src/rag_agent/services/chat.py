@@ -20,7 +20,7 @@ def answer_question(
     chunks: list[Chunk] | None = None,
     history: list[ModelMessage] | None = None,
 ) -> ChatOutput:
-    model = OpenRouterModel(config.RAG_MODEL, provider=OpenRouterProvider(api_key=config.OPENROUTER_API_KEY))
+    model = OpenRouterModel(config.CHAT_MODEL, provider=OpenRouterProvider(api_key=config.OPENROUTER_API_KEY))
     agent = Agent(model, system_prompt=get_prompt("chat").compile())
     user_message = question
     if chunks:

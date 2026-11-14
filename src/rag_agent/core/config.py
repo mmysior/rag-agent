@@ -4,12 +4,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 def _get_project_root() -> Path:
-    current = Path(__file__).parent
-    while not (current / "uv.lock").exists() and not (current / "pyproject.toml").exists():
-        if current.parent == current:
-            return Path.cwd()
-        current = current.parent
-    return current
+    for directory in Path(__file__).resolve().parents:
+        if (directory / "pyproject.toml").is_file() or (directory / "uv.lock").is_file():
+            return directory
+    return Path.cwd()
 
 
 class Config(BaseSettings):
@@ -18,45 +16,25 @@ class Config(BaseSettings):
         env_ignore_empty=True,
         extra="ignore",
     )
+    # OpenRouter API key used by extraction, sentiment, chat, and embeddings.
     OPENROUTER_API_KEY: str = ""
 
-    # ==========================================
-    # Chat
-    # ==========================================
-
-    # ==========================================
-    # Agent
-    # ==========================================
-    AGENT_MODEL: str = "gemma-4-31b-it"
-
-    # ==========================================
-    # Extraction
-    # ==========================================
-    EXTRACTION_MODEL: str = "gemma-4-31b-it"
-    SENTIMENT_MODEL: str = "gemma-4-31b-it"
-
-    # ==========================================
-    # RAG
-    # ==========================================
-    RAG_MODEL: str = ""
-    RAG_TOP_K: int = 5
-    RAG_EMBEDDING_MODEL: str = "openai/text-embedding-3-small"
-
-    # ==========================================
-    # Observability
-    # ==========================================
+    # Optional Logfire project write token. Leave blank to disable telemetry export.
     LOGFIRE_TOKEN: str = ""
-    LANGFUSE_PUBLIC_KEY: str = ""
-    LANGFUSE_SECRET_KEY: str = ""
-    LANGFUSE_BASE_URL: str = ""
 
-    # ==========================================
-    # File Paths
-    # ==========================================
+    # Full OpenRouter model IDs (provider/model-name).
+    CHAT_MODEL: str = ""
+    STRUCTURED_MODEL: str = "gemma-4-31b-it"
+
+    # RAG Settings
+    EMBEDDING_MODEL: str = "openai/text-embedding-3-small"
+    RAG_TOP_K: int = 5
+
+    # Chat reads chunks.csv from DATA_DIR unless --path is provided.
+    # Relative directories are resolved from the project root.
     PROJECT_ROOT: Path = _get_project_root()
-    PROMPTS_DIR: str = "prompts"
-    CONFIG_DIR: str = "config"
     DATA_DIR: str = "data"
+    PROMPTS_DIR: str = "prompts"
 
     @property
     def prompts_path(self) -> Path:
@@ -65,21 +43,10 @@ class Config(BaseSettings):
         return path if path.is_absolute() else self.PROJECT_ROOT / path
 
     @property
-    def config_path(self) -> Path:
-        """Get absolute path to config directory."""
-        path = Path(self.CONFIG_DIR)
-        return path if path.is_absolute() else self.PROJECT_ROOT / path
-
-    @property
     def data_path(self) -> Path:
         """Get absolute path to data directory."""
         path = Path(self.DATA_DIR)
         return path if path.is_absolute() else self.PROJECT_ROOT / path
-
-    @property
-    def qdrant_path(self) -> Path:
-        """Get absolute path to the on-disk Qdrant store."""
-        return self.data_path / "qdrant"
 
 
 config = Config()

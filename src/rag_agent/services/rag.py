@@ -34,7 +34,7 @@ def embed(texts: list[str]) -> list[list[float]]:
     response = httpx.post(
         "https://openrouter.ai/api/v1/embeddings",
         headers={"Authorization": f"Bearer {config.OPENROUTER_API_KEY}"},
-        json={"model": config.RAG_EMBEDDING_MODEL, "input": texts, "encoding_format": "float"},
+        json={"model": config.EMBEDDING_MODEL, "input": texts, "encoding_format": "float"},
         timeout=60.0,
     )
     response.raise_for_status()
