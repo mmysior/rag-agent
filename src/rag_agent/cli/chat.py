@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import click
+import logfire
 from rich.console import Console
 from rich.markdown import Markdown
 
@@ -28,7 +29,8 @@ def chat(path: Path | None) -> None:
             raise ValueError("RAG_TOP_K must be positive")
         with console.status("Loading and embedding text..."):
             chunks = load_chunks(path if path is not None else config.data_path / "chunks.csv")
-            rag.index(chunks)
+            with logfire.span("Index chunks", chunk_count=len(chunks)):
+                rag.index(chunks)
         console.print(f"Indexed {len(chunks)} chunks. Type /exit to leave.")
         history = []
         while True:
@@ -37,8 +39,10 @@ def chat(path: Path | None) -> None:
                 break
             if not question:
                 continue
-            with console.status("Searching and answering..."):
-                relevant_chunks = rag.search(question)
+            with console.status("Searching and answering..."), logfire.span("Chat turn", question=question):
+                with logfire.span("Retrieve context", top_k=config.RAG_TOP_K) as span:
+                    relevant_chunks = rag.search(question)
+                    span.set_attribute("rows", [chunk.row_number for chunk in relevant_chunks])
                 result = answer_question(question, chunks=relevant_chunks, history=history)
                 history = result.history
             console.print(Markdown(result.answer))

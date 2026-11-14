@@ -43,8 +43,9 @@ class Config(BaseSettings):
     RAG_EMBEDDING_MODEL: str = "openai/text-embedding-3-small"
 
     # ==========================================
-    # Observability (Langfuse)
+    # Observability
     # ==========================================
+    LOGFIRE_TOKEN: str = ""
     LANGFUSE_PUBLIC_KEY: str = ""
     LANGFUSE_SECRET_KEY: str = ""
     LANGFUSE_BASE_URL: str = ""
