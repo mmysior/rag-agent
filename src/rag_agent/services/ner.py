@@ -11,7 +11,7 @@ def extract_entities(text: str) -> Entities:
     if not config.OPENROUTER_API_KEY:
         raise ValueError("OPENROUTER_API_KEY is not configured")
     model = OpenRouterModel(
-        config.EXTRACTION_MODEL,
+        config.STRUCTURED_MODEL,
         provider=OpenRouterProvider(api_key=config.OPENROUTER_API_KEY),
     )
     agent = Agent(model, output_type=Entities, instructions=get_prompt("ner").compile())
