@@ -38,13 +38,9 @@ class Config(BaseSettings):
     # ==========================================
     # RAG
     # ==========================================
-    RAG_MODEL: str = "llama3.3"
-    RAG_CHUNK_SIZE: int = 400
-    RAG_CHUNK_OVERLAP: int = 50
+    RAG_MODEL: str = ""
     RAG_TOP_K: int = 5
-    RAG_MAX_DOC_TOKENS: int = 8192
-    RAG_EMBEDDING_MODEL: str = "bge-m3"
-    RAG_EMBEDDING_DIM: int = 1024
+    RAG_EMBEDDING_MODEL: str = "openai/text-embedding-3-small"
 
     # ==========================================
     # Observability (Langfuse)

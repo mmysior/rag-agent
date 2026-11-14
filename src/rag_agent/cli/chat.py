@@ -1,0 +1,50 @@
+from pathlib import Path
+
+import click
+from rich.console import Console
+from rich.markdown import Markdown
+
+from rag_agent.core.config import config
+from rag_agent.services.chat import answer_question
+from rag_agent.services.rag import RAGService, load_chunks
+
+
+@click.command("chat")
+@click.option(
+    "--path",
+    type=click.Path(exists=True, dir_okay=False, readable=True, path_type=Path),
+    help="CSV with a text column. Defaults to ./data/chunks.csv.",
+)
+def chat(path: Path | None) -> None:
+    """Chat using context from a CSV file."""
+    console = Console()
+    rag = RAGService()
+    try:
+        if not config.OPENROUTER_API_KEY:
+            raise ValueError("OPENROUTER_API_KEY is not configured")
+        if not config.RAG_MODEL:
+            raise ValueError("RAG_MODEL is not configured")
+        if config.RAG_TOP_K < 1:
+            raise ValueError("RAG_TOP_K must be positive")
+        with console.status("Loading and embedding text..."):
+            chunks = load_chunks(path if path is not None else config.data_path / "chunks.csv")
+            rag.index(chunks)
+        console.print(f"Indexed {len(chunks)} chunks. Type /exit to leave.")
+        history = []
+        while True:
+            question = click.prompt("You").strip()
+            if question.lower() == "/exit":
+                break
+            if not question:
+                continue
+            with console.status("Searching and answering..."):
+                relevant_chunks = rag.search(question)
+                result = answer_question(question, chunks=relevant_chunks, history=history)
+                history = result.history
+            console.print(Markdown(result.answer))
+    except (click.Abort, KeyboardInterrupt, EOFError):
+        console.print("\nGoodbye!")
+    except Exception as exc:
+        raise click.ClickException(str(exc)) from exc
+    finally:
+        rag.close()
